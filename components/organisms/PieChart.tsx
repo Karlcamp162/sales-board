@@ -23,7 +23,12 @@ const COLORS = [
 ];
 
 export const PieChart: React.FC<PieChartProps> = ({ data, threshold = 0 }) => {
-  const filteredData = data.filter(item => item.sales >= threshold);
+  const filteredData = data
+    .filter(item => item.sales >= threshold)
+    .map(item => ({
+      month: item.month,
+      sales: item.sales,
+    })) as Array<{ month: string; sales: number; [key: string]: string | number }>;
 
   return (
     <ResponsiveContainer width="100%" height={400}>
@@ -33,7 +38,27 @@ export const PieChart: React.FC<PieChartProps> = ({ data, threshold = 0 }) => {
           cx="50%"
           cy="50%"
           labelLine={false}
-          label={({ month, percent }) => `${month}: ${(percent * 100).toFixed(0)}%`}
+          label={(props: any) => {
+            const { cx, cy, midAngle, innerRadius, outerRadius, percent, index } = props;
+            const RADIAN = Math.PI / 180;
+            const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+            const x = cx + radius * Math.cos(-midAngle * RADIAN);
+            const y = cy + radius * Math.sin(-midAngle * RADIAN);
+            const month = filteredData[index]?.month || '';
+            return (
+              <text
+                x={x}
+                y={y}
+                fill="white"
+                textAnchor={x > cx ? 'start' : 'end'}
+                dominantBaseline="central"
+                fontSize={12}
+                fontWeight="bold"
+              >
+                {`${month}: ${(percent * 100).toFixed(0)}%`}
+              </text>
+            );
+          }}
           outerRadius={120}
           fill="#8884d8"
           dataKey="sales"
